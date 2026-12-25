@@ -484,14 +484,15 @@ export const earlierProjects: EarlierProject[] = [
     id: 'hilo-magico',
     name: 'Hilo Mágico',
     summary: {
-      es: 'Tienda en línea de tejido artesanal.',
-      en: 'Online store for handmade knitwear.',
+      es: 'Comercio electrónico multitienda de ropa y costura, con catálogo, carrito y un chatbot de WhatsApp que responde a partir de documentos.',
+      en: 'Multi-store e-commerce for clothing and tailoring, with a catalog, a cart and a WhatsApp chatbot that answers from documents.',
     },
     image: hiloMagico,
-    tools: ['Astro', 'Sass', 'FastAPI', 'PostgreSQL'],
+    tools: ['Astro', 'Sass', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis'],
     links: [
       { label: link.frontend, href: github('hilo-magico') },
       { label: link.backend, href: github('hilo_magico_backend') },
+      { label: { es: 'Código del chatbot', en: 'Chatbot code' }, href: github('chatbot-hilo-magico') },
     ],
   },
   {
