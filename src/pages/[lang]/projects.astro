@@ -1,12 +1,13 @@
 ---
+import FrameworkFilter from '@/components/molecules/FrameworkFilter.astro';
 import SectionHeader from '@/components/molecules/SectionHeader.astro';
 import CallToAction from '@/components/organisms/CallToAction.astro';
-import EarlierProjects from '@/components/organisms/EarlierProjects.astro';
 import ProjectList from '@/components/organisms/ProjectList.astro';
+import ProjectRing from '@/components/organisms/ProjectRing.astro';
 import PageTemplate from '@/components/templates/PageTemplate.astro';
 import { getLangPaths } from '@/i18n/config';
 import { useTranslations } from '@/i18n/ui';
-import { earlierProjects, projectGroups, projects } from '@/data/projects';
+import { projectGroups, projects } from '@/data/projects';
 
 export const getStaticPaths = getLangPaths;
 
@@ -15,20 +16,20 @@ const t = useTranslations(lang).projects;
 ---
 
 <PageTemplate lang={lang} route="projects" title={t.metaTitle} description={t.metaDescription}>
-  <div class="container section groups">
+  <div class="container intro">
     <SectionHeader level="h1" title={t.title} lead={t.lead} />
+    <FrameworkFilter lang={lang} />
+  </div>
+  <ProjectRing lang={lang} />
+  <div class="container section groups">
     {
       projectGroups.map(({ id, title }) => (
-        <section aria-labelledby={`group-${id}`}>
+        <section aria-labelledby={`group-${id}`} data-project-group>
           <SectionHeader id={`group-${id}`} title={title[lang]} />
           <ProjectList projects={projects.filter(({ group }) => group === id)} lang={lang} />
         </section>
       ))
     }
-    <section aria-labelledby="earlier-title">
-      <SectionHeader id="earlier-title" title={t.earlierTitle} lead={t.earlierLead} />
-      <EarlierProjects projects={earlierProjects} lang={lang} />
-    </section>
   </div>
   <CallToAction lang={lang} />
 </PageTemplate>
@@ -39,8 +40,12 @@ const t = useTranslations(lang).projects;
     gap: var(--space-section);
   }
 
-  .groups > :global(.section-header) {
-    margin-bottom: 0;
+  .intro {
+    padding-top: var(--space-section);
+  }
+
+  .intro > :global(.section-header) {
+    margin-bottom: var(--space-lg);
   }
 
   section > :global(.section-header) {

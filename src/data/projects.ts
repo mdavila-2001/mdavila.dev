@@ -1,12 +1,14 @@
 import type { ImageMetadata } from 'astro';
 import type { Localized } from '@/i18n/config';
-import cpa from '@/assets/projects/cpa.png';
-import hiloMagico from '@/assets/projects/hilo-magico.png';
-import videogameServer from '@/assets/projects/python-server.png';
 import aportayaDesktop from '@/assets/projects/aportaya/desktop.webp';
 import aportayaPhone from '@/assets/projects/aportaya/phone.webp';
 import avinorDesktop from '@/assets/projects/avinor/desktop.webp';
 import avinorPhone from '@/assets/projects/avinor/phone.webp';
+import cpaEntries from '@/assets/projects/cpa/desktop.webp';
+import cpaSales from '@/assets/projects/cpa/desktop-sales.webp';
+import hiloMagicoDesktop from '@/assets/projects/hilo-magico/desktop.webp';
+import hiloMagicoPhone from '@/assets/projects/hilo-magico/phone.webp';
+import videogameServerDesktop from '@/assets/projects/videogame-server/desktop.webp';
 import cambatechDesktop from '@/assets/projects/cambatech/desktop.webp';
 import cambatechPhone from '@/assets/projects/cambatech/phone.webp';
 import gamijiraDesktop from '@/assets/projects/gamijira/desktop.webp';
@@ -45,15 +47,12 @@ export interface ProjectScreens {
   phones?: ImageMetadata[];
 }
 
-interface BaseProject {
+export interface Project {
   id: string;
   name: string;
   summary: Localized;
   tools: string[];
   links: ProjectLink[];
-}
-
-export interface Project extends BaseProject {
   group: ProjectGroupId;
   featured?: boolean;
   /** Dato verificable que distingue al proyecto (premio, pruebas…). */
@@ -65,13 +64,10 @@ export interface Project extends BaseProject {
   architecture: ArchitectureLayer[];
 }
 
-export interface EarlierProject extends BaseProject {
-  image: ImageMetadata;
-}
-
 export const projectGroups = [
   { id: 'mobile', title: { es: 'Móvil y multiplataforma', en: 'Mobile and cross-platform' } },
   { id: 'web', title: { es: 'Web interactiva y fintech', en: 'Interactive web and fintech' } },
+  { id: 'desktop', title: { es: 'Escritorio y sistemas', en: 'Desktop and systems' } },
   { id: 'hackathon', title: { es: 'Hackathons y Web3', en: 'Hackathons and Web3' } },
 ] as const;
 export type ProjectGroupId = (typeof projectGroups)[number]['id'];
@@ -477,18 +473,32 @@ export const projects: Project[] = [
     tools: ['React', 'FastAPI', 'Leaflet', 'NASA'],
     links: [{ label: link.demo, href: 'https://cambatech.onrender.com' }],
   },
-];
-
-export const earlierProjects: EarlierProject[] = [
   {
     id: 'hilo-magico',
     name: 'Hilo Mágico',
+    group: 'web',
     summary: {
-      es: 'Comercio electrónico multitienda de ropa y costura, con catálogo, carrito y un chatbot de WhatsApp que responde a partir de documentos.',
-      en: 'Multi-store e-commerce for clothing and tailoring, with a catalog, a cart and a WhatsApp chatbot that answers from documents.',
+      es: 'Comercio electrónico para tiendas de ropa y costura, con catálogo, carrito y servicios a medida.',
+      en: 'E-commerce for clothing and tailoring shops, with a catalog, a cart and made-to-measure services.',
     },
-    image: hiloMagico,
-    tools: ['Astro', 'Sass', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis'],
+    accent: '#a87bdc',
+    screens: { desktop: [hiloMagicoDesktop], phones: [hiloMagicoPhone] },
+    features: [
+      {
+        es: 'Varias tiendas en una plataforma, con permisos según el rol de cada persona en cada tienda.',
+        en: 'Several shops on one platform, with permissions based on each person\'s role in each shop.',
+      },
+      {
+        es: 'Un chatbot de WhatsApp responde a partir de documentos PDF.',
+        en: 'A WhatsApp chatbot answers from PDF documents.',
+      },
+    ],
+    architecture: [
+      { name: layer.client, nodes: ['Astro', 'WhatsApp'] },
+      { name: layer.server, nodes: ['FastAPI'] },
+      { name: layer.data, nodes: ['PostgreSQL', 'Qdrant', 'Redis'] },
+    ],
+    tools: ['Astro', 'TypeScript', 'Sass', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis'],
     links: [
       { label: link.frontend, href: github('hilo-magico') },
       { label: link.backend, href: github('hilo_magico_backend') },
@@ -498,23 +508,69 @@ export const earlierProjects: EarlierProject[] = [
   {
     id: 'cpa',
     name: 'Centro de Preparación Académica',
+    group: 'desktop',
     summary: {
-      es: 'Gestión de instituciones educativas, con interfaz de escritorio.',
-      en: 'Management system for educational institutions, with a desktop interface.',
+      es: 'Aplicación de escritorio para llevar las ventas y la contabilidad de un centro de estudios. Creada en equipo.',
+      en: 'Desktop application for the sales and accounting of a tutoring center. Built as a team.',
     },
-    image: cpa,
-    tools: ['Python', 'Flet', 'PostgreSQL'],
+    accent: '#2f6fd0',
+    screens: { desktop: [cpaEntries, cpaSales] },
+    features: [
+      {
+        es: 'Ventas por clase, paquete o producto, con efectivo, QR y cuentas por cobrar.',
+        en: 'Sales by class, package or product, with cash, QR and accounts receivable.',
+      },
+      { es: 'Transacciones contables con debe y haber.', en: 'Accounting transactions with debit and credit.' },
+    ],
+    architecture: [
+      { name: layer.client, nodes: ['Flet'] },
+      { name: layer.server, nodes: ['Python', 'pandas'] },
+      { name: layer.data, nodes: ['CSV'] },
+    ],
+    tools: ['Python', 'Flet', 'pandas'],
     links: [{ label: link.code, href: github('cpa') }],
   },
   {
     id: 'videogame-server',
     name: 'Servidor de videojuegos',
+    group: 'desktop',
     summary: {
-      es: 'Simulador de planificación Round Robin, memoria dinámica y semáforos.',
-      en: 'Simulator of Round Robin scheduling, dynamic memory and semaphores.',
+      es: 'Simulador que muestra cómo un sistema operativo reparte procesador y memoria entre los procesos de un juego.',
+      en: 'Simulator that shows how an operating system shares CPU and memory among the processes of a game.',
     },
-    image: videogameServer,
+    accent: '#7d8ca3',
+    screens: { desktop: [videogameServerDesktop] },
+    features: [
+      {
+        es: 'Planificación Round Robin con colas de procesos listos, en ejecución y bloqueados.',
+        en: 'Round Robin scheduling with ready, running and blocked queues.',
+      },
+      {
+        es: 'Asigna, libera y desfragmenta la memoria, y registra cada evento.',
+        en: 'Allocates, frees and defragments memory, and logs every event.',
+      },
+    ],
+    architecture: [
+      { name: layer.client, nodes: ['Tkinter'] },
+      { name: layer.server, nodes: ['Scheduler', 'MemoryManager', 'Logger'] },
+    ],
     tools: ['Python', 'Tkinter'],
     links: [{ label: link.code, href: github('videogame-server-semaphore') }],
   },
 ];
+
+/** Frameworks por los que se puede filtrar; el resto de `tools` son lenguajes, bases o librerías. */
+const frameworkNames = [
+  'React', 'React Native', 'Next.js', 'Angular', 'Astro', 'Flutter', 'Jetpack Compose',
+  'NestJS', 'Express', 'FastAPI', 'Spring Boot', 'Django', 'Flet', 'Tkinter',
+];
+
+export const frameworkSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+export const frameworksOf = ({ tools }: Project) => tools.filter((tool) => frameworkNames.includes(tool));
+
+/** Cada framework con su número de proyectos, del más usado al menos usado. */
+export const frameworks = frameworkNames
+  .map((name) => ({ name, count: projects.filter((project) => project.tools.includes(name)).length }))
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count);

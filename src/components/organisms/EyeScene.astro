@@ -7,9 +7,13 @@ import Logo from '@/components/atoms/Logo.astro';
 </div>
 
 <script>
-  import { mountEyeSceneWhenIdle } from '@/scripts/mount-eye-scene';
+  import { mountSceneWhenIdle } from '@/scripts/mount-scene';
 
-  document.querySelectorAll<HTMLElement>('[data-eye-scene]').forEach(mountEyeSceneWhenIdle);
+  document
+    .querySelectorAll<HTMLElement>('[data-eye-scene]')
+    .forEach((container) =>
+      mountSceneWhenIdle(container, async () => (await import('@/scripts/eye-scene')).createEyeScene),
+    );
 </script>
 
 <style>

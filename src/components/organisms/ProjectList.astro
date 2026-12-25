@@ -1,6 +1,6 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import type { Project } from '@/data/projects';
+import { frameworksOf, frameworkSlug, type Project } from '@/data/projects';
 import type { Lang } from '@/i18n/config';
 
 interface Props {
@@ -14,7 +14,7 @@ const { projects, lang } = Astro.props;
 <ul role="list" class="project-list">
   {
     projects.map((project) => (
-      <li>
+      <li data-project={project.id} data-frameworks={frameworksOf(project).map(frameworkSlug).join(' ')}>
         <ProjectCard project={project} lang={lang} />
       </li>
     ))

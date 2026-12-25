@@ -1,8 +1,10 @@
+type CreateScene = (container: HTMLElement) => void;
+
 /**
- * Carga la escena 3D solo cuando aporta: el logo estático ya está en pantalla
+ * Carga una escena 3D solo cuando aporta: el contenido estático ya está en pantalla
  * y se queda ahí si hay movimiento reducido, ahorro de datos o no hay WebGL.
  */
-export function mountEyeSceneWhenIdle(container: HTMLElement): void {
+export function mountSceneWhenIdle(container: HTMLElement, load: () => Promise<CreateScene>): void {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   const prefersStatic = matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData;
   if (prefersStatic) return;
@@ -14,11 +16,11 @@ export function mountEyeSceneWhenIdle(container: HTMLElement): void {
     observer.disconnect();
     whenIdle(async () => {
       try {
-        const { createEyeScene } = await import('./eye-scene');
-        createEyeScene(container);
+        const createScene = await load();
+        createScene(container);
         container.dataset.ready = '';
       } catch (error) {
-        console.warn('Escena 3D no disponible; se mantiene el logo estático.', error);
+        console.warn('Escena 3D no disponible; se mantiene la versión estática.', error);
       }
     });
   });

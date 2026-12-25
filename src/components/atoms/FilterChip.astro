@@ -1,0 +1,76 @@
+---
+import { getTechIconPath } from '@/data/tech-icons';
+
+interface Props {
+  name: string;
+  /** Valor vacío: sin filtro. */
+  value: string;
+  count: number;
+  pressed?: boolean;
+}
+
+const { name, value, count, pressed = false } = Astro.props;
+const iconPath = value ? getTechIconPath(name) : undefined;
+---
+
+<button type="button" class="chip" data-framework={value} aria-pressed={pressed ? 'true' : 'false'}>
+  {
+    iconPath && (
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d={iconPath} fill="currentColor" />
+      </svg>
+    )
+  }
+  <span translate={value ? 'no' : undefined}>{name}</span>
+  <span class="count">{count}</span>
+</button>
+
+<style>
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-field-border);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      border-color var(--motion-fast),
+      color var(--motion-fast),
+      transform var(--motion-fast);
+  }
+
+  svg {
+    color: var(--color-mint);
+  }
+
+  .count {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip:hover {
+    border-color: var(--color-lavender);
+    background: var(--color-surface-high);
+  }
+
+  .chip:active {
+    transform: scale(0.96);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-lavender);
+    background: var(--color-lavender);
+    color: #1a1347;
+  }
+
+  .chip[aria-pressed='true'] :is(svg, .count) {
+    color: inherit;
+  }
+</style>
