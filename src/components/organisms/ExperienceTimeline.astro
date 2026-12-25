@@ -1,0 +1,87 @@
+---
+import TimelineEntry from '@/components/molecules/TimelineEntry.astro';
+import type { Job } from '@/data/experience';
+import type { Lang } from '@/i18n/config';
+
+interface Props {
+  jobs: Job[];
+  lang: Lang;
+}
+
+const { jobs, lang } = Astro.props;
+---
+
+<ol role="list" class="timeline">
+  {
+    jobs.map((job) => (
+      <li class:list={{ current: !job.end }}>
+        <TimelineEntry job={job} lang={lang} />
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: var(--space-section);
+    padding-left: 2.25rem;
+    view-timeline: --career block;
+  }
+
+  .timeline::before,
+  .timeline::after {
+    content: '';
+    position: absolute;
+    inset: 0.75rem auto 0 5px;
+    width: 2px;
+    background: var(--color-border);
+  }
+
+  /* La línea se ilumina al avanzar, solo donde CSS lo permite sin JavaScript. */
+  .timeline::after {
+    display: none;
+    background: linear-gradient(var(--color-mint), var(--color-lavender));
+    transform-origin: top;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .timeline::after {
+        display: block;
+        animation: draw-line linear both;
+        animation-timeline: --career;
+        animation-range: cover 25% contain 100%;
+      }
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  li {
+    position: relative;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0.45rem;
+    left: -2.25rem;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-lavender);
+    background: var(--color-bg);
+    transform: rotate(45deg);
+  }
+
+  li.current::before {
+    border-color: var(--color-mint);
+    background: var(--color-mint);
+  }
+</style>

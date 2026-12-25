@@ -1,0 +1,118 @@
+---
+import Button from '@/components/atoms/Button.astro';
+import Logo from '@/components/atoms/Logo.astro';
+import LanguageSwitch from '@/components/molecules/LanguageSwitch.astro';
+import MainNav from '@/components/molecules/MainNav.astro';
+import { profile } from '@/data/profile';
+import { assetPath, pagePath, type Lang, type RouteKey } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+  current: RouteKey;
+}
+
+const { lang, current } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={pagePath('home', lang)}>
+      <Logo width={56} loading="eager" />
+      {profile.name}
+    </a>
+    <button class="menu-button" type="button" popovertarget="site-menu">{t.menu}</button>
+    <div id="site-menu" class="menu" popover>
+      <MainNav lang={lang} current={current} label={t.mainNav} />
+      <LanguageSwitch lang={lang} current={current} />
+      <Button variant="secondary" href={assetPath(profile.cvFile)} download>{t.downloadCv}</Button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 4.5rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .menu-button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-sm);
+    background: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .menu {
+    inset: 4.5rem 0 auto;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-lg) 1.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: inherit;
+  }
+
+  .menu:popover-open {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  @media (max-width: 63.99rem) {
+    .menu :global(nav:first-child),
+    .menu :global(nav:first-child ul) {
+      display: grid;
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .menu-button {
+      display: none;
+    }
+
+    .menu {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      width: auto;
+      max-height: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+</style>

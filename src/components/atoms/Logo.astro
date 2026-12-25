@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import eye from '@/assets/logo-eye.png';
+
+interface Props {
+  width: number;
+  loading?: 'eager' | 'lazy';
+}
+
+const { width, loading = 'lazy' } = Astro.props;
+---
+
+<Image class="logo" src={eye} alt="" width={width} densities={[1, 2]} loading={loading} />
+
+<style>
+  /* El logo es morado oscuro: se aclara para que se lea sobre el fondo casi negro. */
+  .logo {
+    filter: brightness(2);
+  }
+</style>

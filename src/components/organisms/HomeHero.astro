@@ -1,0 +1,82 @@
+---
+import Button from '@/components/atoms/Button.astro';
+import EyeScene from './EyeScene.astro';
+import { pagePath, type Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).home;
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="copy">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1 id="hero-title">{t.titleStart} <em>{t.titleAccent}</em></h1>
+    <p class="lead">{t.lead}</p>
+    <div class="actions">
+      <Button href={pagePath('projects', lang)}>{t.seeWork}</Button>
+      <Button variant="secondary" href={pagePath('contact', lang)}>{t.contact}</Button>
+    </div>
+  </div>
+  <figure class="visual">
+    <EyeScene />
+    <figcaption>{t.quote}</figcaption>
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    align-items: center;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-section);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .eyebrow {
+    color: var(--color-mint);
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  em {
+    color: var(--color-lavender);
+    font-style: normal;
+  }
+
+  .lead {
+    max-width: 34rem;
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .visual {
+    min-width: 0;
+  }
+
+  figcaption {
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  @media (min-width: 60rem) {
+    .hero {
+      grid-template-columns: 1.05fr 1fr;
+      min-height: min(46rem, calc(100dvh - 4.5rem));
+      padding-block: var(--space-xl);
+    }
+  }
+</style>

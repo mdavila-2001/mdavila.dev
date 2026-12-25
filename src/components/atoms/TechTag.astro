@@ -1,0 +1,39 @@
+---
+import { getTechIconPath } from '@/data/tech-icons';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const iconPath = getTechIconPath(name);
+---
+
+<span class="tag" translate="no">
+  {
+    iconPath && (
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d={iconPath} fill="currentColor" />
+      </svg>
+    )
+  }
+  {name}
+</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-high);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+  }
+
+  svg {
+    flex: none;
+    color: var(--color-mint);
+  }
+</style>

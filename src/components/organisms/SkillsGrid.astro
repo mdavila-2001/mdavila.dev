@@ -1,0 +1,37 @@
+---
+import SkillCard from '@/components/molecules/SkillCard.astro';
+import type { SkillArea } from '@/data/skills';
+import type { Lang } from '@/i18n/config';
+
+interface Props {
+  areas: SkillArea[];
+  lang: Lang;
+  /** Máximo de herramientas por área; sin valor, se muestran todas. */
+  toolLimit?: number;
+}
+
+const { areas, lang, toolLimit } = Astro.props;
+---
+
+<ul role="list" class="skills-grid">
+  {
+    areas.map(({ name, description, tools }) => (
+      <li>
+        <SkillCard title={name[lang]} description={description[lang]} tools={tools.slice(0, toolLimit)} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Las líneas entre celdas son el fondo que asoma por el espacio de 1px. */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-border);
+  }
+</style>

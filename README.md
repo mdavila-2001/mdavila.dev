@@ -1,67 +1,49 @@
-# Astro Starter Kit: Minimal
-
-```sh
-pnpm create astro@latest -- --template minimal
-```
-
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
 # mdavila.dev
 
-Portfolio profesional de Marcelo Dávila
+Portafolio de Danny Marcelo Dávila Barrancos, en español e inglés, hecho con Astro y Three.js.
 
-## 🚀 Stack
+**Sitio:** https://marcelodaviladev.vercel.app
 
-- Astro
-- pnpm
-- SASS
+## Desarrollo
 
-## 🧠 Sobre el proyecto
-
-Portafolio enfocado en:
-
-- QA Automation
-- Backend Development
-- Software Engineering
-
-## 📦 Instalación
+Requiere Node 22.12 o superior y pnpm.
 
 ```bash
 pnpm install
 pnpm dev
+```
+
+`pnpm build` comprueba los tipos y genera el sitio en `dist/`.
+
+## Estructura
+
+```text
+src/
+├── components/
+│   ├── atoms/       piezas mínimas: botón, etiqueta, campo, logo
+│   ├── molecules/   grupos con una función: navegación, tarjeta, diagrama
+│   ├── organisms/   secciones completas: cabecera, hero, línea de tiempo
+│   └── templates/   estructura común de las páginas
+├── data/            contenido: perfil, proyectos, experiencia, habilidades
+├── i18n/            idiomas, rutas y textos de la interfaz
+├── pages/[lang]/    una página por ruta, en /es/ y /en/
+├── scripts/         escena 3D del hero
+└── styles/          tokens de diseño y estilos base
+```
+
+Cada nivel solo importa de los niveles inferiores.
+
+## Editar el contenido
+
+- **Proyectos:** `src/data/projects.ts`. Con `featured: true` aparecen en Inicio.
+- **Experiencia:** `src/data/experience.ts`.
+- **CV:** reemplaza `public/cv/marcelo-davila-cv.pdf`.
+
+## Publicación
+
+Vercel publica el sitio desde la rama `master`. `vercel.json` lleva la raíz a `/es/`.
+
+## Skills de diseño
+
+`.claude/skills/` contiene las skills de diseño, animación y 3D que usa Claude Code en este
+proyecto. Su [README](.claude/skills/README.md) indica el origen, el commit y la licencia de cada una.

@@ -1,0 +1,117 @@
+---
+import ArchitectureDiagram from '@/components/molecules/ArchitectureDiagram.astro';
+import FeatureList from '@/components/molecules/FeatureList.astro';
+import LinkList from '@/components/molecules/LinkList.astro';
+import ProjectShowcase from '@/components/molecules/ProjectShowcase.astro';
+import TechList from '@/components/molecules/TechList.astro';
+import type { Project } from '@/data/projects';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const { id, name, accent, summary, highlight, features, screens, architecture, tools, links, featured } = project;
+const t = useTranslations(lang).projects;
+---
+
+<article id={id} class:list={['project-card', { featured }]} style={{ '--accent': accent }}>
+  <div class="intro">
+    <h3 translate="no">{name}</h3>
+    {highlight && <p class="highlight">{highlight[lang]}</p>}
+    <p class="summary">{summary[lang]}</p>
+    {
+      links.length > 0 ? (
+        <LinkList links={links.map(({ label, href }) => ({ label: label[lang], href }))} context={name} />
+      ) : (
+        <p class="private">{t.privateCode}</p>
+      )
+    }
+  </div>
+  <div class="details">
+    <FeatureList features={features.map((feature) => feature[lang])} />
+    <TechList tools={tools} />
+  </div>
+  <div class="showcase">
+    <ProjectShowcase screens={screens} alt={`${t.screenshot} ${name}`} wide={featured} />
+  </div>
+  <div class="architecture">
+    <ArchitectureDiagram layers={architecture} label={`${t.architecture} ${name}`} lang={lang} />
+  </div>
+</article>
+
+<style>
+  .project-card {
+    --pad: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+    display: grid;
+    grid-template-areas: 'showcase' 'intro' 'details' 'architecture';
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .showcase {
+    display: grid;
+    grid-area: showcase;
+    min-width: 0;
+  }
+
+  .intro,
+  .details {
+    display: grid;
+    align-content: start;
+    gap: var(--space-md);
+    padding: var(--pad);
+  }
+
+  .intro {
+    grid-area: intro;
+  }
+
+  .details {
+    grid-area: details;
+    gap: var(--space-lg);
+    padding-top: 0;
+  }
+
+  .architecture {
+    grid-area: architecture;
+    border-top: 1px solid var(--color-border);
+  }
+
+  h3 {
+    font-size: var(--text-2xl);
+  }
+
+  .highlight {
+    color: color-mix(in oklab, var(--accent) 45%, white);
+    font-weight: 500;
+  }
+
+  .featured .summary {
+    font-size: var(--text-lg);
+  }
+
+  .private {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 60rem) {
+    .project-card {
+      grid-template: 'intro showcase' auto 'details showcase' 1fr 'architecture architecture' auto / 1fr 1.35fr;
+    }
+
+    .featured {
+      grid-template: 'showcase showcase' auto 'intro details' auto 'architecture architecture' auto / 1fr 1fr;
+    }
+
+    .featured .details {
+      padding-top: var(--pad);
+    }
+  }
+</style>

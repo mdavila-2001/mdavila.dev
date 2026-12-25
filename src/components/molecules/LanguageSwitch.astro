@@ -1,0 +1,55 @@
+---
+import { languages, pagePath, type Lang, type RouteKey } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+  current: RouteKey;
+}
+
+const { lang, current } = Astro.props;
+const names: Record<Lang, string> = { es: 'Español', en: 'English' };
+---
+
+<nav aria-label={useTranslations(lang).langNav}>
+  <ul role="list">
+    {
+      languages.map((option) => (
+        <li>
+          <a
+            href={pagePath(current, option)}
+            lang={option}
+            hreflang={option}
+            aria-label={names[option]}
+            aria-current={option === lang ? 'true' : undefined}
+          >
+            {option.toUpperCase()}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+  }
+
+  a {
+    display: block;
+    padding: 0.5rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-text);
+  }
+
+  a[aria-current] {
+    color: var(--color-mint);
+  }
+</style>

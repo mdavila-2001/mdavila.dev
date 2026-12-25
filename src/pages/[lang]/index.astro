@@ -1,15 +1,43 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Hero from '../../components/sections/Hero.astro';
-import Skills from '../../components/sections/Skills.astro';
-import { languages } from '../../i18n/ui';
+import Button from '@/components/atoms/Button.astro';
+import SectionHeader from '@/components/molecules/SectionHeader.astro';
+import CallToAction from '@/components/organisms/CallToAction.astro';
+import HomeHero from '@/components/organisms/HomeHero.astro';
+import ProjectList from '@/components/organisms/ProjectList.astro';
+import SkillsGrid from '@/components/organisms/SkillsGrid.astro';
+import PageTemplate from '@/components/templates/PageTemplate.astro';
+import { projects } from '@/data/projects';
+import { HIGHLIGHTED_TOOLS, skillAreas } from '@/data/skills';
+import { getLangPaths, pagePath } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = getLangPaths;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).home;
+const featured = projects.filter((project) => project.featured);
 ---
 
-<BaseLayout>
-  <Hero />
-  <Skills />
-</BaseLayout>
+<PageTemplate lang={lang} route="home" title={t.metaTitle} description={t.metaDescription}>
+  <HomeHero lang={lang} />
+  <section class="container section" aria-labelledby="featured-title">
+    <SectionHeader id="featured-title" title={t.featuredTitle} lead={t.featuredLead} />
+    <ProjectList projects={featured} lang={lang} />
+    <p class="more"><Button variant="secondary" href={pagePath('projects', lang)}>{t.allProjects}</Button></p>
+  </section>
+  <section class="container section" aria-labelledby="capabilities-title">
+    <SectionHeader id="capabilities-title" title={t.capabilitiesTitle} lead={t.capabilitiesLead} />
+    <SkillsGrid areas={skillAreas} lang={lang} toolLimit={HIGHLIGHTED_TOOLS} />
+  </section>
+  <CallToAction lang={lang} />
+</PageTemplate>
+
+<style>
+  .section + .section {
+    padding-top: 0;
+  }
+
+  .more {
+    margin-top: var(--space-lg);
+  }
+</style>

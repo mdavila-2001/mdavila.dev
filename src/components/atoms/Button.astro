@@ -1,0 +1,67 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = { variant?: 'primary' | 'secondary' } & (
+  | ({ href: string } & Omit<HTMLAttributes<'a'>, 'href' | 'class'>)
+  | ({ href?: undefined } & Omit<HTMLAttributes<'button'>, 'class'>)
+);
+
+const { variant = 'primary', ...attrs } = Astro.props;
+const classes = ['button', variant];
+---
+
+{
+  attrs.href === undefined ? (
+    <button class:list={classes} {...attrs}>
+      <slot />
+    </button>
+  ) : (
+    <a class:list={classes} {...attrs}>
+      <slot />
+    </a>
+  )
+}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      border-color var(--motion-fast),
+      transform var(--motion-fast);
+  }
+
+  .button:active {
+    transform: scale(0.97);
+  }
+
+  .primary {
+    background: var(--color-lavender);
+    color: #1a1347;
+  }
+
+  .primary:hover {
+    background: #e4dfff;
+    color: #1a1347;
+  }
+
+  .secondary {
+    border-color: var(--color-field-border);
+    color: var(--color-text);
+  }
+
+  .secondary:hover {
+    background: var(--color-surface-high);
+    border-color: var(--color-lavender);
+  }
+</style>

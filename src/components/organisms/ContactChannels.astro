@@ -1,0 +1,46 @@
+---
+import DefinitionList from '@/components/molecules/DefinitionList.astro';
+import LinkList from '@/components/molecules/LinkList.astro';
+import SectionHeader from '@/components/molecules/SectionHeader.astro';
+import { profile, socialLinks } from '@/data/profile';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="channels">
+  <SectionHeader level="h1" title={t.contact.title} lead={t.contact.lead} />
+  <p><a class="email" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+  <DefinitionList items={[{ term: t.about.location, details: [profile.location[lang]] }]} />
+  <section aria-labelledby="channels-title">
+    <h2 id="channels-title">{t.contact.channels}</h2>
+    <LinkList links={socialLinks} />
+  </section>
+</div>
+
+<style>
+  .channels {
+    display: grid;
+    align-content: start;
+    gap: var(--space-lg);
+  }
+
+  .email {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin-bottom: 0.25rem;
+    color: var(--color-mint);
+    font-size: var(--text-md);
+    letter-spacing: 0;
+  }
+</style>

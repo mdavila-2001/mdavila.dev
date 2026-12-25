@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  lead?: string;
+  /** `h1` solo para el encabezado principal de la página. */
+  level?: 'h1' | 'h2';
+  id?: string;
+}
+
+const { title, lead, level: Heading = 'h2', id } = Astro.props;
+---
+
+<header class="section-header">
+  <Heading id={id}>{title}</Heading>
+  {lead && <p>{lead}</p>}
+</header>
+
+<style>
+  .section-header {
+    display: grid;
+    gap: var(--space-md);
+    max-width: 44rem;
+    margin-bottom: var(--space-xl);
+  }
+
+  p {
+    font-size: var(--text-lg);
+  }
+</style>

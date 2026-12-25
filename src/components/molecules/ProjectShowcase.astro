@@ -1,0 +1,145 @@
+---
+import BrowserFrame from '@/components/atoms/BrowserFrame.astro';
+import PhoneFrame from '@/components/atoms/PhoneFrame.astro';
+import type { ProjectScreens } from '@/data/projects';
+
+interface Props {
+  screens: ProjectScreens;
+  /** Texto alternativo común; las capturas siguientes llevan su número. */
+  alt: string;
+  wide?: boolean;
+}
+
+const { screens, alt, wide = false } = Astro.props;
+const { desktop = [], phones = [] } = screens;
+const altFor = (index: number) => (index === 0 ? alt : `${alt} (${index + 1})`);
+
+const layout = desktop.length === 0 ? 'phones' : desktop.length > 1 ? 'windows' : phones.length > 0 ? 'mixed' : 'window';
+const stageWidth = wide ? 'min(75rem, 100vw - 2.5rem)' : '(min-width: 60rem) 42rem, calc(100vw - 2.5rem)';
+const desktopSizes = wide ? `calc(0.8 * ${stageWidth})` : stageWidth;
+const phoneSizes = '(min-width: 60rem) 15rem, 30vw';
+---
+
+<div class:list={['stage', layout, { wide, pair: phones.length > 1 }]}>
+  {desktop.map((src, index) => (
+    <div class="desktop">
+      <BrowserFrame src={src} alt={altFor(index)} sizes={desktopSizes} />
+    </div>
+  ))}
+  {phones.map((src, index) => (
+    <div class="mobile">
+      <PhoneFrame src={src} alt={altFor(desktop.length + index)} sizes={phoneSizes} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .stage {
+    --shadow-device: 0 1.5cqi 4cqi rgb(0 0 0 / 0.45);
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    min-height: 100%;
+    background: color-mix(in oklab, var(--accent) 38%, var(--color-bg-deep));
+  }
+
+  .desktop,
+  .mobile {
+    position: absolute;
+  }
+
+  /* Una ventana que se sale del encuadre */
+  .window .desktop {
+    top: 11%;
+    left: 8%;
+    width: 104cqi;
+  }
+
+  /* Ventana con uno o dos teléfonos delante */
+  .mixed .desktop {
+    top: 10%;
+    left: 6%;
+    width: 84cqi;
+  }
+
+  .mixed .mobile {
+    right: 5%;
+    bottom: -9%;
+    width: 25cqi;
+  }
+
+  /* Dos ventanas en cascada */
+  .windows .desktop:first-child {
+    top: 8%;
+    left: 6%;
+    width: 78cqi;
+  }
+
+  .windows .desktop:last-child {
+    top: 34%;
+    left: 26%;
+    width: 78cqi;
+  }
+
+  /* Tres teléfonos, el central adelantado */
+  .phones .mobile {
+    top: 17%;
+    left: 5%;
+    width: 27.5cqi;
+  }
+
+  .phones .mobile:nth-child(2) {
+    top: 7%;
+    left: 36.25%;
+  }
+
+  .phones .mobile:nth-child(3) {
+    left: 67.5%;
+  }
+
+  @media (min-width: 60rem) {
+    .wide {
+      aspect-ratio: 16 / 8;
+    }
+
+    .wide.mixed .desktop {
+      width: 70cqi;
+      top: 11%;
+    }
+
+    .wide.mixed .mobile {
+      top: 20%;
+      right: 7%;
+      bottom: auto;
+      width: 19cqi;
+    }
+
+    .wide.mixed.pair .desktop {
+      left: 4%;
+      width: 66cqi;
+    }
+
+    .wide.mixed.pair .mobile {
+      top: 30%;
+      right: 22%;
+    }
+
+    .wide.mixed.pair .mobile:last-child {
+      top: 12%;
+      right: 3.5%;
+    }
+
+    .wide.window .desktop {
+      left: 10%;
+      width: 80cqi;
+    }
+  }
+
+  @media (max-width: 59.99rem) {
+    .mixed.pair .mobile:nth-last-child(2) {
+      display: none;
+    }
+  }
+</style>
