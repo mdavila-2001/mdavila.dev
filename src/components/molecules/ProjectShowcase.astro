@@ -20,18 +20,26 @@ const desktopSizes = wide ? `calc(0.8 * ${stageWidth})` : stageWidth;
 const phoneSizes = '(min-width: 60rem) 15rem, 30vw';
 ---
 
-<div class:list={['stage', layout, { wide, pair: phones.length > 1 }]}>
-  {desktop.map((src, index) => (
-    <div class="desktop">
-      <BrowserFrame src={src} alt={altFor(index)} sizes={desktopSizes} />
-    </div>
-  ))}
-  {phones.map((src, index) => (
-    <div class="mobile">
-      <PhoneFrame src={src} alt={altFor(desktop.length + index)} sizes={phoneSizes} />
-    </div>
-  ))}
+<div class:list={['stage', layout, { wide, pair: phones.length > 1 }]} data-tilt-stage>
+  <div class="scene">
+    {desktop.map((src, index) => (
+      <div class="desktop">
+        <BrowserFrame src={src} alt={altFor(index)} sizes={desktopSizes} />
+      </div>
+    ))}
+    {phones.map((src, index) => (
+      <div class="mobile">
+        <PhoneFrame src={src} alt={altFor(desktop.length + index)} sizes={phoneSizes} />
+      </div>
+    ))}
+  </div>
 </div>
+
+<script>
+  import { setupDeviceTilt } from '@/scripts/device-tilt';
+
+  document.querySelectorAll<HTMLElement>('[data-tilt-stage]').forEach(setupDeviceTilt);
+</script>
 
 <style>
   .stage {
@@ -43,11 +51,51 @@ const phoneSizes = '(min-width: 60rem) 15rem, 30vw';
     aspect-ratio: 16 / 11;
     min-height: 100%;
     background: color-mix(in oklab, var(--accent) 38%, var(--color-bg-deep));
+    perspective: 130cqi;
+  }
+
+  /* Gira todo el conjunto hacia el puntero; cada dispositivo flota a su altura. */
+  .scene {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(calc(var(--tilt-y, 0) * -5deg)) rotateY(calc(var(--tilt-x, 0) * 8deg));
+    transform-style: preserve-3d;
+    transition: transform 400ms var(--ease-out);
   }
 
   .desktop,
   .mobile {
     position: absolute;
+    transform-style: preserve-3d;
+  }
+
+  .desktop {
+    --edge-radius: clamp(6px, 1.4cqi, 12px);
+    transform: rotateX(3deg) rotateY(9deg);
+  }
+
+  .mobile {
+    --edge-radius: 13% / 6.2%;
+    transform: translateZ(9cqi) rotateX(3deg) rotateY(-13deg);
+  }
+
+  /* Dos capas detrás de la pantalla le dan grosor al dispositivo. */
+  .desktop::before,
+  .desktop::after,
+  .mobile::before,
+  .mobile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--edge-radius);
+    background: color-mix(in oklab, var(--accent) 55%, #1c1b20);
+    transform: translateZ(-0.7cqi);
+  }
+
+  .desktop::after,
+  .mobile::after {
+    background: color-mix(in oklab, var(--accent) 30%, #0c0c0e);
+    transform: translateZ(-1.4cqi);
   }
 
   /* Una ventana que se sale del encuadre */
@@ -78,6 +126,7 @@ const phoneSizes = '(min-width: 60rem) 15rem, 30vw';
   }
 
   .windows .desktop:last-child {
+    transform: translateZ(8cqi) rotateX(3deg) rotateY(9deg);
     top: 34%;
     left: 26%;
     width: 78cqi;
@@ -90,7 +139,16 @@ const phoneSizes = '(min-width: 60rem) 15rem, 30vw';
     width: 27.5cqi;
   }
 
+  .phones .mobile {
+    transform: translateZ(1cqi) rotateY(20deg);
+  }
+
+  .phones .mobile:nth-child(3) {
+    transform: translateZ(1cqi) rotateY(-20deg);
+  }
+
   .phones .mobile:nth-child(2) {
+    transform: translateZ(7cqi);
     top: 7%;
     left: 36.25%;
   }

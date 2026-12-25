@@ -1,0 +1,194 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Button from '@/components/atoms/Button.astro';
+import { projects, type Project } from '@/data/projects';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import type { RingProject } from '@/scripts/project-ring';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).projects;
+
+/** La captura que mejor representa a cada proyecto. */
+const coverOf = ({ screens }: Project) => (screens.desktop?.at(-1) ?? screens.phones?.[0])!;
+
+const ringProjects: RingProject[] = await Promise.all(
+  projects.map(async (project) => {
+    const src = coverOf(project);
+    const { src: image } = await getImage({ src, width: Math.min(src.width, src.width > src.height ? 960 : 480) });
+    return { id: project.id, name: project.name, accent: project.accent, image, ratio: src.width / src.height };
+  }),
+);
+const still = projects.filter(({ featured }) => featured).slice(0, 3);
+---
+
+<section class="ring" aria-label={t.galleryLabel} data-project-ring data-projects={JSON.stringify(ringProjects)}>
+  <div class="stage" data-ring-stage>
+    <div class="fallback" aria-hidden="true">
+      {still.map((project) => <Image src={coverOf(project)} alt="" width={640} />)}
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" class="arrow" aria-label={t.previous} data-ring-previous>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </button>
+    <div class="caption">
+      <p aria-live="polite" translate="no" data-ring-title></p>
+      <Button variant="secondary" href={`#${projects[0].id}`} data-ring-link>{t.openCard}</Button>
+    </div>
+    <button type="button" class="arrow" aria-label={t.next} data-ring-next>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { mountSceneWhenIdle } from '@/scripts/mount-scene';
+
+  document
+    .querySelectorAll<HTMLElement>('[data-project-ring]')
+    .forEach((container) =>
+      mountSceneWhenIdle(container, async () => (await import('@/scripts/project-ring')).createProjectRing),
+    );
+</script>
+
+<style>
+  .ring {
+    display: grid;
+    gap: var(--space-md);
+    overflow: hidden;
+  }
+
+  .stage {
+    position: relative;
+    height: clamp(20rem, 42vw, 34rem);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .stage:active {
+    cursor: grabbing;
+  }
+
+  .stage > :global(canvas) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    /* El reflejo del suelo se pierde antes de llegar al borde */
+    mask-image: linear-gradient(#000 70%, transparent 98%);
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  .fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 70rem;
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  .fallback img {
+    width: min(34rem, 60vw);
+    border-radius: var(--radius-sm);
+  }
+
+  .fallback img:nth-child(1) {
+    order: 2;
+    z-index: 1;
+  }
+
+  .fallback img:nth-child(2) {
+    order: 1;
+    margin-right: -8%;
+    transform: rotateY(38deg) scale(0.85);
+  }
+
+  .fallback img:nth-child(3) {
+    order: 3;
+    margin-left: -8%;
+    transform: rotateY(-38deg) scale(0.85);
+  }
+
+  .ring:global([data-ready]) .stage > :global(canvas) {
+    opacity: 1;
+  }
+
+  .ring:global([data-ready]) .fallback {
+    opacity: 0;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.5rem, 3vw, 1.5rem);
+    min-height: 6rem;
+    padding-inline: 1.25rem;
+    visibility: hidden;
+  }
+
+  .ring:global([data-ready]) .controls {
+    visibility: visible;
+  }
+
+  .caption {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-sm);
+    width: min(22rem, 100%);
+    text-align: center;
+  }
+
+  .caption p {
+    color: var(--color-text);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-field-border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast),
+      transform var(--motion-fast);
+  }
+
+  .arrow:hover {
+    background: var(--color-surface-high);
+  }
+
+  .arrow:active {
+    transform: scale(0.94);
+  }
+
+  /* Sin escena no hay nada que recorrer */
+  @media (prefers-reduced-motion: reduce) {
+    .controls {
+      display: none;
+    }
+  }
+
+  .arrow path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

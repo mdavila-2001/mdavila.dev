@@ -1,0 +1,62 @@
+---
+import FilterChip from '@/components/atoms/FilterChip.astro';
+import { frameworks, frameworkSlug, projects } from '@/data/projects';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).projects;
+---
+
+<div class="filter" role="group" aria-label={t.filterLabel} data-project-filter hidden>
+  <div class="chips">
+    <FilterChip name={t.filterAll} value="" count={projects.length} pressed />
+    {frameworks.map(({ name, count }) => <FilterChip name={name} value={frameworkSlug(name)} count={count} />)}
+  </div>
+  <p role="status" data-filter-status data-one={t.countOne} data-many={t.countMany}>
+    {projects.length} {t.countMany}
+  </p>
+</div>
+
+<script>
+  import { setupProjectFilter } from '@/scripts/project-filter';
+
+  document.querySelectorAll<HTMLElement>('[data-project-filter]').forEach(setupProjectFilter);
+</script>
+
+<style>
+  .filter {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  p {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* En móvil, una sola fila que se desliza y llega a los bordes */
+  @media (max-width: 47.99rem) {
+    .chips {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.3rem var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+</style>
