@@ -1,0 +1,40 @@
+---
+import Button from '@/components/atoms/Button.astro';
+import TextField from '@/components/atoms/TextField.astro';
+import { profile } from '@/data/profile';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).contact;
+---
+
+<form action={`https://formsubmit.co/${profile.email}`} method="POST" aria-labelledby="form-title">
+  <h2 id="form-title">{t.formTitle}</h2>
+  <TextField id="name" label={t.name} autocomplete="name" />
+  <TextField id="email" label={t.email} type="email" autocomplete="email" />
+  <TextField id="subject" label={t.subject} autocomplete="off" />
+  <TextField id="message" label={t.message} hint={t.messageHint} multiline />
+  <!-- Trampa para bots: FormSubmit descarta el envío si llega con contenido. -->
+  <input class="honeypot" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <Button type="submit">{t.send}</Button>
+</form>
+
+<style>
+  form {
+    display: grid;
+    gap: var(--space-lg);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .honeypot {
+    display: none;
+  }
+</style>

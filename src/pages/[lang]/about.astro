@@ -1,29 +1,55 @@
 ---
-import Layout from '../../layouts/BaseLayout.astro';
-import AboutHero from '../../components/about/AboutHero.astro';
-import AboutCard from '../../components/about/AboutCard.astro';
-import SkillsGrid from '../../components/about/SkillsGrid.astro';
+import SectionHeader from '@/components/molecules/SectionHeader.astro';
+import SkillCard from '@/components/molecules/SkillCard.astro';
+import CallToAction from '@/components/organisms/CallToAction.astro';
+import ProfileIntro from '@/components/organisms/ProfileIntro.astro';
+import SkillsGrid from '@/components/organisms/SkillsGrid.astro';
+import PageTemplate from '@/components/templates/PageTemplate.astro';
+import { getLangPaths } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import { programmingLanguages, skillAreas, workingMethods } from '@/data/skills';
 
-import { languages } from '../../i18n/ui';
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+export const getStaticPaths = getLangPaths;
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
-
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+const { lang } = Astro.props;
+const t = useTranslations(lang).about;
 ---
 
-<Layout>
-  <main class="about-page">
-    <div class="layout-content-container">
-      <AboutHero t={t} />
-
-      <section class="about-stack">
-        <AboutCard t={t} />
-        <SkillsGrid t={t} />
-      </section>
+<PageTemplate lang={lang} route="about" title={t.metaTitle} description={t.metaDescription}>
+  <ProfileIntro lang={lang} />
+  <section class="container skills" aria-labelledby="skills-title">
+    <SectionHeader id="skills-title" title={t.skillsTitle} lead={t.skillsLead} />
+    <SkillsGrid areas={skillAreas} lang={lang} />
+    <div class="extra">
+      {
+        [programmingLanguages, workingMethods].map(({ name, description, tools }) => (
+          <SkillCard title={name[lang]} description={description[lang]} tools={tools} />
+        ))
+      }
     </div>
-  </main>
-</Layout>
+  </section>
+  <CallToAction lang={lang} />
+</PageTemplate>
+
+<style>
+  .skills {
+    padding-bottom: var(--space-section);
+  }
+
+  .extra {
+    display: grid;
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+  }
+
+  .extra > :global(.skill-card) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 52rem) {
+    .extra {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

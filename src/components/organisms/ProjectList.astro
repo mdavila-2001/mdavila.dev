@@ -1,0 +1,29 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '@/data/projects';
+import type { Lang } from '@/i18n/config';
+
+interface Props {
+  projects: Project[];
+  lang: Lang;
+}
+
+const { projects, lang } = Astro.props;
+---
+
+<ul role="list" class="project-list">
+  {
+    projects.map((project) => (
+      <li>
+        <ProjectCard project={project} lang={lang} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .project-list {
+    display: grid;
+    gap: var(--space-xl);
+  }
+</style>

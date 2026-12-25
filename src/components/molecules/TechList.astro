@@ -1,0 +1,27 @@
+---
+import TechTag from '@/components/atoms/TechTag.astro';
+
+interface Props {
+  tools: string[];
+}
+
+const { tools } = Astro.props;
+---
+
+<ul role="list" class="tech-list">
+  {
+    tools.map((tool) => (
+      <li>
+        <TechTag name={tool} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

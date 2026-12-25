@@ -1,0 +1,77 @@
+---
+import type { Job } from '@/data/experience';
+import { formatMonth } from '@/i18n/dates';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import LinkList from './LinkList.astro';
+import TechList from './TechList.astro';
+
+interface Props {
+  job: Job;
+  lang: Lang;
+}
+
+const { job, lang } = Astro.props;
+const { role, company, start, end, achievements, tools, links } = job;
+const t = useTranslations(lang).experience;
+---
+
+<article class="entry">
+  <p class="period">
+    <time datetime={start}>{formatMonth(start, lang)}</time>
+    {' – '}
+    {end ? <time datetime={end}>{formatMonth(end, lang)}</time> : t.present}
+  </p>
+  <div class="body">
+    <h2>{role[lang]}</h2>
+    <p class="company">{company}</p>
+    <ul class="achievements">
+      {achievements[lang].map((achievement) => <li>{achievement}</li>)}
+    </ul>
+    {links && <LinkList links={links.map(({ label, href }) => ({ label: label[lang], href }))} />}
+    <TechList tools={tools} />
+  </div>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    gap: var(--space-xs) var(--space-xl);
+  }
+
+  .period {
+    color: var(--color-mint);
+    font-weight: 500;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 46rem;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  .company {
+    color: var(--color-lavender);
+    font-weight: 500;
+  }
+
+  .achievements {
+    display: grid;
+    gap: var(--space-xs);
+    padding-left: 1.1rem;
+  }
+
+  .achievements ::marker {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 52rem) {
+    .entry {
+      grid-template-columns: 13rem 1fr;
+    }
+  }
+</style>

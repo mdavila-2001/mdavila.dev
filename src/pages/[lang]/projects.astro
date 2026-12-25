@@ -1,30 +1,49 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectsGrid from '../../components/projects/ProjectsGrid.astro';
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
-import { languages } from '../../i18n/ui';
+import SectionHeader from '@/components/molecules/SectionHeader.astro';
+import CallToAction from '@/components/organisms/CallToAction.astro';
+import EarlierProjects from '@/components/organisms/EarlierProjects.astro';
+import ProjectList from '@/components/organisms/ProjectList.astro';
+import PageTemplate from '@/components/templates/PageTemplate.astro';
+import { getLangPaths } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import { earlierProjects, projectGroups, projects } from '@/data/projects';
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = getLangPaths;
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+const { lang } = Astro.props;
+const t = useTranslations(lang).projects;
 ---
 
-<BaseLayout title={`${t('nav.projects')} | Danny Marcelo Dávila Barrancos`}>
-  <main class="projects-page">
-    <div class="container overflow-visible">
-      <div class="projects-header reveal">
-        <div class="header-content">
-          <h1>
-            {t('projects.title').split(' ')[0]} 
-            <span class="highlight">{t('projects.title').split(' ').slice(1).join(' ')}</span>
-          </h1>
-          <p>{t('projects.subtitle')}</p>
-        </div>
-      </div>
-      <ProjectsGrid />
-    </div>
-  </main>
-</BaseLayout>
+<PageTemplate lang={lang} route="projects" title={t.metaTitle} description={t.metaDescription}>
+  <div class="container section groups">
+    <SectionHeader level="h1" title={t.title} lead={t.lead} />
+    {
+      projectGroups.map(({ id, title }) => (
+        <section aria-labelledby={`group-${id}`}>
+          <SectionHeader id={`group-${id}`} title={title[lang]} />
+          <ProjectList projects={projects.filter(({ group }) => group === id)} lang={lang} />
+        </section>
+      ))
+    }
+    <section aria-labelledby="earlier-title">
+      <SectionHeader id="earlier-title" title={t.earlierTitle} lead={t.earlierLead} />
+      <EarlierProjects projects={earlierProjects} lang={lang} />
+    </section>
+  </div>
+  <CallToAction lang={lang} />
+</PageTemplate>
+
+<style>
+  .groups {
+    display: grid;
+    gap: var(--space-section);
+  }
+
+  .groups > :global(.section-header) {
+    margin-bottom: 0;
+  }
+
+  section > :global(.section-header) {
+    margin-bottom: var(--space-lg);
+  }
+</style>

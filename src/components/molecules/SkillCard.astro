@@ -1,0 +1,32 @@
+---
+import TechList from './TechList.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  tools: string[];
+}
+
+const { title, description, tools } = Astro.props;
+---
+
+<article class="skill-card">
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <TechList tools={tools} />
+</article>
+
+<style>
+  .skill-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-sm);
+    height: 100%;
+    padding: var(--space-lg);
+    background: var(--color-surface);
+  }
+
+  p {
+    margin-bottom: var(--space-xs);
+  }
+</style>

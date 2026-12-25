@@ -1,0 +1,51 @@
+---
+import Logo from '@/components/atoms/Logo.astro';
+---
+
+<div class="eye-scene" data-eye-scene aria-hidden="true">
+  <div class="fallback"><Logo width={420} loading="eager" /></div>
+</div>
+
+<script>
+  import { mountEyeSceneWhenIdle } from '@/scripts/mount-eye-scene';
+
+  document.querySelectorAll<HTMLElement>('[data-eye-scene]').forEach(mountEyeSceneWhenIdle);
+</script>
+
+<style>
+  .eye-scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    background: radial-gradient(circle, rgb(79 73 127 / 0.35), transparent 65%);
+  }
+
+  .fallback {
+    padding: 12%;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .eye-scene :global(canvas) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .eye-scene:global([data-ready]) .fallback {
+    opacity: 0;
+  }
+
+  .eye-scene:global([data-ready]) :global(canvas) {
+    opacity: 1;
+  }
+
+  @media (max-width: 59.99rem) {
+    .eye-scene {
+      width: min(100%, 22rem);
+    }
+  }
+</style>

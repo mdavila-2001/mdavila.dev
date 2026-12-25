@@ -1,0 +1,47 @@
+---
+import Button from '@/components/atoms/Button.astro';
+import { pagePath, type Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).cta;
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <div class="container content">
+    <div>
+      <h2 id="cta-title">{t.title}</h2>
+      <p>{t.text}</p>
+    </div>
+    <Button href={pagePath('contact', lang)}>{t.action}</Button>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: clamp(3rem, 2rem + 3vw, 5rem);
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  .content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+  }
+
+  .content > div {
+    max-width: 38rem;
+  }
+
+  h2 {
+    margin-bottom: var(--space-xs);
+    color: #fff;
+  }
+</style>

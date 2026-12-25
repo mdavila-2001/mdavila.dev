@@ -1,0 +1,23 @@
+---
+interface Props {
+  features: string[];
+}
+
+const { features } = Astro.props;
+---
+
+<ul role="list" class="features">
+  {features.map((feature) => <li>{feature}</li>)}
+</ul>
+
+<style>
+  .features {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  li {
+    padding-left: var(--space-md);
+    border-left: 2px solid var(--accent, var(--color-mint));
+  }
+</style>

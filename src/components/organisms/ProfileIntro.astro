@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import photo from '@/assets/profile-photo.png';
+import DefinitionList from '@/components/molecules/DefinitionList.astro';
+import SectionHeader from '@/components/molecules/SectionHeader.astro';
+import { education, profile, spokenLanguages } from '@/data/profile';
+import type { Lang } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang).about;
+const facts = [
+  { term: t.location, details: [profile.location[lang]] },
+  { term: t.education, details: education[lang] },
+  { term: t.languages, details: spokenLanguages[lang] },
+];
+---
+
+<section class="container section profile">
+  <div class="text">
+    <SectionHeader level="h1" title={t.title} lead={t.lead} />
+    {t.bio.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+  <aside>
+    <Image src={photo} alt={t.photoAlt} width={416} densities={[1]} loading="eager" />
+    <DefinitionList items={facts} />
+  </aside>
+</section>
+
+<style>
+  .profile {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .text {
+    max-width: 40rem;
+  }
+
+  .text > p {
+    margin-bottom: var(--space-md);
+  }
+
+  aside {
+    display: grid;
+    gap: var(--space-lg);
+    max-width: 26rem;
+  }
+
+  img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 60rem) {
+    .profile {
+      grid-template-columns: 1fr 22rem;
+      gap: var(--space-section);
+    }
+  }
+</style>

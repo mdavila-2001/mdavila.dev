@@ -1,0 +1,55 @@
+---
+import { pagePath, routes, type Lang, type RouteKey } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+  current?: RouteKey;
+  label: string;
+}
+
+const { lang, current, label } = Astro.props;
+const t = useTranslations(lang);
+const items = Object.keys(routes) as RouteKey[];
+---
+
+<nav aria-label={label}>
+  <ul role="list">
+    {
+      items.map((route) => (
+        <li>
+          <a href={pagePath(route, lang)} aria-current={route === current ? 'page' : undefined}>
+            {t.nav[route]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  a {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    text-decoration: none;
+    transition: background-color var(--motion-fast);
+  }
+
+  a:hover {
+    background: var(--color-surface-high);
+    color: var(--color-text);
+  }
+
+  a[aria-current] {
+    background: var(--color-brand);
+    color: #fff;
+  }
+</style>

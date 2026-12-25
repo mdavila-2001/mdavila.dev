@@ -1,0 +1,36 @@
+---
+interface Props {
+  links: { label: string; href: string }[];
+  /** Nombre de aquello a lo que pertenecen los enlaces, para lectores de pantalla. */
+  context?: string;
+}
+
+const { links, context } = Astro.props;
+---
+
+<ul role="list" class="link-list">
+  {
+    links.map(({ label, href }) => (
+      <li>
+        <a href={href}>
+          {label}
+          {context && <span class="visually-hidden">: {context}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .link-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-lg);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.35rem;
+    font-weight: 500;
+  }
+</style>
