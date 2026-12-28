@@ -2,7 +2,9 @@
 
 Portafolio de Danny Marcelo Dávila Barrancos, en español e inglés, hecho con Astro y Three.js.
 
-**Sitio:** https://marcelodaviladev.vercel.app
+> El sitio se mudó a https://mdavila-2001.github.io/davilabs-portfolio/ y su código sigue en
+> [davilabs-portfolio](https://github.com/mdavila-2001/davilabs-portfolio). La dirección anterior,
+> https://marcelodaviladev.vercel.app, redirige a la nueva.
 
 ## Desarrollo
 
@@ -41,7 +43,7 @@ Cada nivel solo importa de los niveles inferiores.
 
 ## Publicación
 
-Vercel publica el sitio desde la rama `master`. `vercel.json` lleva la raíz a `/es/`.
+Vercel despliega la rama `master`, pero `vercel.json` redirige todas las rutas al sitio nuevo.
 
 ## Skills de diseño
 
