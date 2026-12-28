@@ -1,4 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [{ "source": "/", "destination": "/es/", "permanent": false }]
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://mdavila-2001.github.io/davilabs-portfolio/es/",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "destination": "https://mdavila-2001.github.io/davilabs-portfolio/$1",
+      "permanent": true
+    }
+  ]
 }
